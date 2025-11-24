@@ -1,0 +1,26 @@
+sudo apt update
+sudo apt install snort -y
+
+sudo nano /etc/snort/rules/local.rules
+# Paste inside:
+# alert tcp any any -> $HOME_NET any (flags:S; msg:"DoS – SYN Flood"; threshold:type both, track by_src, count 20, seconds 3; sid:100001;)
+# alert icmp any any -> $HOME_NET any (msg:"DoS – ICMP Flood"; threshold:type both, track by_src, count 15, seconds 2; sid:100002;)
+
+sudo nano /etc/snort/snort.conf
+# Ensure the following line is present:
+# include $RULE_PATH/local.rules
+
+sudo snort -T -c /etc/snort/snort.conf
+
+sudo snort -A console -q -c /etc/snort/snort.conf -i eth0
+
+# (Optional DoS attack tests)
+ping -f <victim-IP>
+
+sudo apt install hping3 -y
+sudo hping3 -S --flood -p 80 <victim-IP>
+
+sudo cat /var/log/snort/alert
+
+
+
